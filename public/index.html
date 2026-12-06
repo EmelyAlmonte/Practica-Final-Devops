@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hola Mundo | DevOps CI/CD</title>
+<style>
+  :root { --bg:#05070f; --card:#0d1220; --line:#1c2640; --txt:#d7e2ff; --dim:#6f7fa8; --cyan:#22d3ee; --violet:#a78bfa; --green:#34d399; }
+  * { box-sizing:border-box; margin:0; }
+  body { min-height:100vh; background:var(--bg); color:var(--txt); font-family:Consolas,"SF Mono",Menlo,monospace; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:32px 16px; overflow-x:hidden;
+    background-image:radial-gradient(circle at 20% 10%,rgba(167,139,250,.18),transparent 40%),radial-gradient(circle at 80% 90%,rgba(34,211,238,.15),transparent 40%),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px; }
+  h1 { font-size:clamp(2.2rem,7vw,4.5rem); letter-spacing:-1px; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--cyan)); background-size:200%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:flow 6s linear infinite; text-align:center; }
+  .sub { color:var(--dim); text-align:center; margin-top:-14px; }
+  @keyframes flow { to { background-position:200%; } }
+  .term { width:min(640px,100%); background:rgba(13,18,32,.9); border:1px solid var(--line); border-radius:14px; box-shadow:0 0 40px rgba(34,211,238,.12); overflow:hidden; }
+  .bar { display:flex; gap:7px; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .bar i { width:11px; height:11px; border-radius:50%; background:#ff5f57; }
+  .bar i:nth-child(2){ background:#febc2e; } .bar i:nth-child(3){ background:#28c840; }
+  .bar span { margin-left:auto; color:var(--dim); font-size:.8rem; }
+  .body { padding:18px; line-height:1.9; min-height:150px; font-size:.95rem; }
+  .p { color:var(--violet); } .ok { color:var(--green); } .c { color:var(--cyan); }
+  .cursor { display:inline-block; width:9px; height:1.1em; background:var(--cyan); vertical-align:middle; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .pipe { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; align-items:center; }
+  .step { padding:10px 16px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--dim); transition:.4s; }
+  .step.done { color:var(--green); border-color:var(--green); box-shadow:0 0 18px rgba(52,211,153,.35); }
+  .arrow { color:var(--line); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; width:min(640px,100%); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; transition:.3s; }
+  .card:hover { border-color:var(--cyan); transform:translateY(-3px); }
+  .card small { color:var(--dim); display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:1px; }
+  .card b { color:var(--cyan); font-size:1.15rem; }
+  footer { color:var(--dim); font-size:.8rem; }
+</style>
+</head>
+<body>
+  <h1>Hola Mundo</h1>
+  <p class="sub">Desplegado automaticamente con GitHub Actions + Docker</p>
+
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span>emely@devops ~ bash</span></div>
+    <div class="body" id="term"></div>
+  </div>
+
+  <div class="pipe" id="pipe">
+    <div class="step">Push</div><span class="arrow">&#9654;</span>
+    <div class="step">Test</div><span class="arrow">&#9654;</span>
+    <div class="step">Docker Hub</div><span class="arrow">&#9654;</span>
+    <div class="step">Produccion</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><small>Node.js</small><b id="node">--</b></div>
+    <div class="card"><small>Uptime</small><b id="uptime">--</b></div>
+    <div class="card"><small>Entorno</small><b id="env">--</b></div>
+    <div class="card"><small>Commit</small><b id="commit">--</b></div>
+  </div>
+
+  <footer>Practica Final DevOps &middot; CI/CD con GitHub</footer>
+
+<script>
+  const lines = [
+    ['p','$ ','git push origin main'],
+    ['c','> ','Instalando dependencias... ','ok','listo'],
+    ['c','> ','Ejecutando pruebas... ','ok','1 passed'],
+    ['c','> ','Subiendo imagen a Docker Hub... ','ok','listo'],
+    ['p','$ ','echo "Hola Mundo"']
+  ];
+  const term = document.getElementById('term');
+  const steps = document.querySelectorAll('.step');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function type(el, text) {
+    for (const ch of text) { el.textContent += ch; await sleep(28); }
+  }
+
+  async function run() {
+    for (let i = 0; i < lines.length; i++) {
+      const [cls, prompt, text, okCls, okText] = lines[i];
+      const row = document.createElement('div');
+      row.innerHTML = '<span class="' + cls + '">' + prompt + '</span><span class="t"></span>';
+      term.appendChild(row);
+      await type(row.querySelector('.t'), text);
+      if (okText) { row.innerHTML += '<span class="' + okCls + '">' + okText + '</span>'; }
+      if (steps[i]) steps[i].classList.add('done');
+      await sleep(350);
+    }
+    const out = document.createElement('div');
+    out.innerHTML = '<span class="ok">Hola Mundo</span> <span class="cursor"></span>';
+    term.appendChild(out);
+    steps[steps.length - 1].classList.add('done');
+  }
+
+  function fmt(s) {
+    return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+  }
+
+  async function info() {
+    try {
+      const d = await (await fetch('/api/info')).json();
+      document.getElementById('node').textContent = d.node;
+      document.getElementById('env').textContent = d.entorno;
+      document.getElementById('commit').textContent = d.commit;
+      let up = d.uptime;
+      const el = document.getElementById('uptime');
+      el.textContent = fmt(up);
+      setInterval(() => { up++; el.textContent = fmt(up); }, 1000);
+    } catch (e) { console.error(e); }
+  }
+
+  run();
+  info();
+</script>
+</body>
+</html>

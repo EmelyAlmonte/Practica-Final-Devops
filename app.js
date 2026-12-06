@@ -1,8 +1,23 @@
 const express = require('express');
-const app = express();
+const path = require('path');
 
-app.get('/', (req, res) => {
-  res.send('Hola Mundo');
+const app = express();
+const startedAt = Date.now();
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/api/info', (req, res) => {
+  res.json({
+    mensaje: 'Hola Mundo',
+    node: process.version,
+    uptime: Math.floor((Date.now() - startedAt) / 1000),
+    entorno: process.env.NODE_ENV || 'desarrollo',
+    commit: (process.env.COMMIT_SHA || 'local').slice(0, 7)
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
 
 module.exports = app;
