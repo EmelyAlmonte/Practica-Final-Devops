@@ -41,3 +41,11 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/hola-mundo-devops:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/hola-mundo-devops:${{ github.sha }}
+
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Desplegar en Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
