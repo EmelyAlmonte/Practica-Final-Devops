@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const path = require('path');
 
 const app = express();
@@ -11,8 +11,8 @@ app.get('/api/info', (req, res) => {
     mensaje: 'Hola Mundo',
     node: process.version,
     uptime: Math.floor((Date.now() - startedAt) / 1000),
-    entorno: process.env.NODE_ENV || 'desarrollo',
-    commit: (process.env.COMMIT_SHA || 'local').slice(0, 7)
+    entorno: process.env.NODE_ENV || 'development',
+    commit: (process.env.COMMIT_SHA || 'none').slice(0, 7)
   });
 });
 
@@ -21,3 +21,6 @@ app.get('/health', (req, res) => {
 });
 
 module.exports = app;
+
+
+
